@@ -344,8 +344,9 @@ button, input {
   animation: heroBreath 2.8s ease-in-out infinite; transform-origin: bottom center; position: relative;
 }
 .squad-row.back .squad-hero .hero-full-wrap {
-  width: calc(var(--sqh, 78px) * 0.66); height: calc(var(--sqh, 78px) * 0.82); animation-duration: 3.2s;
+  width: calc(var(--sqh, 78px) * 0.68); height: max(64px, calc(var(--sqh, 78px) * 0.82)); animation-duration: 3.2s;
 }
+.squad-hero .hero-full-wrap { min-height: 64px; }
 .squad-hero .hero-full-wrap img {
   max-width: 100%; max-height: 100%; object-fit: contain; pointer-events: none;
   filter: drop-shadow(0 5px 10px rgba(0,0,0,0.55)) drop-shadow(0 0 10px var(--atk-col, #38bdf8));
@@ -2102,7 +2103,7 @@ function executeUltimateSweep(tier) {
     if (!state.repeatStage) { state.stage += 1; if (state.stage > state.maxStage) state.maxStage = state.stage; }
     setupStageHp(true);
   }
-  triggerTierAttackFx(tier, true);
+  triggerTierAttackFx(tier, true, null, false, true);
   flashArena("#ffcc33", 0.55);
   shakeArena("lg");
   spawnDmgFloat("4× WIPE!!", "dmg-float mythic");
@@ -2126,8 +2127,8 @@ function castUltimateSkill() {
   ultTimers.push(setTimeout(() => playTone(220, 0.45, "triangle", 0.1), 1400));
   ultTimers.push(setTimeout(() => playTone(380, 0.5, "sawtooth", 0.1), 3600));
   ultTimers.push(setTimeout(() => playTone(620, 0.6, "triangle", 0.11), 6100));
-  ultTimers.push(setTimeout(() => triggerTierAttackFx(28, true), 5200));
-  ultTimers.push(setTimeout(() => triggerTierAttackFx(30, true), 6300));
+  ultTimers.push(setTimeout(() => triggerTierAttackFx(28, true, null, false, true), 5200));
+  ultTimers.push(setTimeout(() => triggerTierAttackFx(30, true, null, false, true), 6300));
   ultTimers.push(setTimeout(() => {
     const ov = document.getElementById("cutinOverlay");
     if (ov) ov.classList.remove("play");
@@ -2263,7 +2264,8 @@ function startAttackMotion(tier) {
   return move;
 }
 
-function triggerTierAttackFx(tier, isCrit = false, hit = null) {
+let lastGrandFxAt = 0;
+function triggerTierAttackFx(tier, isCrit = false, hit = null, lite = false, force = false) {
   if (!fxCanvas || !fxCanvas.width) return null;
   const w = fxCanvas.width;
   const h = fxCanvas.height;
@@ -2275,12 +2277,11 @@ function triggerTierAttackFx(tier, isCrit = false, hit = null) {
   const hero = Object.assign({}, HEROES[tier - 1] || HEROES[0], { acc: getHeroFxColor(tier) });
   const hasSkin = !!(state && state.equippedSkins && state.equippedSkins[tier]);
   const now = performance.now();
-
   // Extra grand shockwave ring when attacking with an equipped skin!
   if (hasSkin) {
     fxEffects.push({
-      kind: "ring", x: x1, y: y1, r: 8, maxR: 62 + tier * 2.2,
-      color: hero.acc, t0: now, dur: 360
+      kind: "ring", x: x1, y: y1, rMax: 54 + tier * 1.6,
+      color: hero.acc, lw: 3, life: 0, maxLife: 340
     });
   }
 
@@ -2297,6 +2298,15 @@ function triggerTierAttackFx(tier, isCrit = false, hit = null) {
       life: 0, maxLife: 320 + tier * 18
     });
   }
+
+  // Squad lite hits / throttled grand FX: crisp sparks + small hit ring most of the time,
+  // so 10 heroes attacking together never bury the arena under giant beams!
+  if (!force && (lite || (now - lastGrandFxAt < 850))) {
+    fxEffects.push({ kind: "ring", x: x1, y: y1, rMax: 24 + tier * 0.9, color: hero.acc, lw: 4, life: 0, maxLife: 210 });
+    if (tier <= 8) fxEffects.push({ kind: "tracer", x0, y0, x1, y1, color: hero.acc, w: 2.5, life: 0, maxLife: 150 });
+    return zone;
+  }
+  lastGrandFxAt = now;
 
   // Tier-specific grand animations!
   if (tier <= 4) {
@@ -2454,7 +2464,7 @@ function defaultState(nick) {
     nick, gold: 200, gems: 40, shards: 15, stage: 1, maxStage: 1,
     villainHp: 80, villainMaxHp: 80, board: [1, 1, 0, 0, 0, 0, 0, 0], maxSlots: 8,
     discovered: { 1: true }, discoveredVillains: { 1: true }, heroLevels: {},
-    squadSlots: 1, squad: [], bgMode: "auto",
+    squadSlots: 1, squad: [], squadAuto: true, bgMode: "auto",
     ownedSkins: {}, equippedSkins: {},
     upgrades: { atk: 0, critRate: 0, critDmg: 0, goldBonus: 0, spawnSpeed: 0, slotUp: 0, craftLv: 0, synthLv: 0, rapidLv: 0, magnetLv: 0, squadUp: 0 },
     skills: { powerShot: 1, shadowClone: 0, bombShot: 0, lightning: 0, hellfire: 0 },
@@ -2487,6 +2497,11 @@ function normalizeSquad(st) {
   const seen = new Set();
   st.squad = st.squad.map(Number).filter(t => t > 0 && t <= HEROES.length && (!st.discovered || st.discovered[t]) && !seen.has(t) && seen.add(t));
   const slots = syncSquadSlots(st);
+  if (st.squadAuto !== false) {
+    // Auto mode (new/old normal saves): squad leader follows the strongest hero until the player customizes the squad
+    const bestAuto = getBestHeroTierFrom(st);
+    if (bestAuto) st.squad = [bestAuto];
+  }
   if (st.squad.length > slots) st.squad = st.squad.slice(0, slots);
   if (!st.squad.length) { const best = getBestHeroTierFrom(st); if (best) st.squad.push(best); }
   if (st.squad.length) st.activeHeroTier = st.squad[0];
@@ -2511,6 +2526,7 @@ function applyVipMax(st) {
   SKINS.forEach(sk => { st.ownedSkins[sk.id] = true; });
   if (!st.equippedSkins) st.equippedSkins = {}; // 이미 장착한 스킨은 그대로 보존!
   st.squadSlots = MAX_SQUAD_SLOTS;
+  st.squadAuto = false;
   if (!Array.isArray(st.squad) || st.squad.length < MAX_SQUAD_SLOTS) st.squad = VIP_SQUAD.slice();
   st.activeHeroTier = st.squad[0];
   return st;
@@ -2544,6 +2560,7 @@ function vipAllHeroState(nick) {
   SKINS.forEach(sk => { s.ownedSkins[sk.id] = true; });
   s.equippedSkins = {};
   s.squadSlots = MAX_SQUAD_SLOTS;
+  s.squadAuto = false;
   s.squad = VIP_SQUAD.slice();
   s.activeHeroTier = s.squad[0];
   s.stage = 1; s.maxStage = 100;
@@ -2650,6 +2667,7 @@ function enterGame(nick, data, isNew) {
   if (!Array.isArray(state.board)) state.board = [1, 1, 0, 0, 0, 0, 0, 0];
   while (state.board.length < state.maxSlots) state.board.push(0);
   if (!["auto", "day", "golden", "space", "hell", "asgard", "battleworld"].includes(state.bgMode)) state.bgMode = "auto";
+  if (typeof state.squadAuto !== "boolean") state.squadAuto = true;
   if (typeof state.gold !== "number") state.gold = 200;
   if (typeof state.gems !== "number") state.gems = 40;
   if (typeof state.shards !== "number") state.shards = 15;
@@ -2688,6 +2706,7 @@ function getActiveHeroTier() {
 function toggleSquadHero(tier) {
   if (!state || !state.discovered[tier]) return;
   normalizeSquad(state);
+  state.squadAuto = false;
   const i = state.squad.indexOf(tier);
   const h = HEROES[tier - 1];
   if (i >= 0) {
@@ -2707,6 +2726,7 @@ function toggleSquadHero(tier) {
 function setSquadLeader(tier) {
   if (!state || !state.discovered[tier]) return;
   normalizeSquad(state);
+  state.squadAuto = false;
   const i = state.squad.indexOf(tier);
   const h = HEROES[tier - 1];
   if (i === 0) { toast("이미 스쿼드 리더예요!"); return; }
@@ -2846,7 +2866,7 @@ function performHeroAttack(tier, isManual = false) {
   state.villainHp -= dmg;
   setTimeout(() => {
     if (!state) return;
-    triggerTierAttackFx(tier, isCrit, hit);
+    triggerTierAttackFx(tier, isCrit, hit, tier !== getActiveHeroTier() && !isCrit);
     spawnDmgFloat(fmt(dmg) + label, cls, hit);
     const vAv = document.getElementById("villainSvg");
     if (vAv) {
@@ -3169,6 +3189,7 @@ function buyUpgrade(group, key) {
   state[def.res] -= cost; state.upgrades[key] = lv + 1;
   if (key === "slotUp") { state.maxSlots = Math.min(45, 8 + state.upgrades.slotUp * 2); while (state.board.length < state.maxSlots) state.board.push(0); renderBoard(); }
   if (key === "squadUp") {
+    state.squadAuto = false;
     syncSquadSlots(state);
     normalizeSquad(state);
     if (state.squad.length < state.squadSlots) {
