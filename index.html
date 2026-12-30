@@ -2533,6 +2533,7 @@ function applyVipMax(st) {
 }
 function vipNeedsUpgrade(st) {
   if (!st) return true;
+  if (st.squadAuto !== false) return true;
   if (Object.keys(st.discovered || {}).length < HEROES.length) return true;
   if ((st.maxSlots || 0) < 45) return true;
   if (Object.keys(st.ownedSkins || {}).length < SKINS.length) return true;
