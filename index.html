@@ -449,20 +449,20 @@ button, input {
   display: flex; align-items: center; justify-content: center;
   overflow: hidden; opacity: 0;
 }
-.cutin-overlay.play { animation: cutinFlash 0.96s cubic-bezier(.16,1,.3,1) forwards; }
+.cutin-overlay.play { animation: cutinFlash 2.35s cubic-bezier(.16,1,.3,1) forwards; }
 @keyframes cutinFlash {
   0% { opacity: 0; background: rgba(0,0,0,0); }
-  12% { opacity: 1; background: rgba(4,6,14,0.72); }
-  76% { opacity: 1; background: rgba(4,6,14,0.58); }
+  8% { opacity: 1; background: rgba(2,4,10,0.88); }
+  78% { opacity: 1; background: rgba(2,4,10,0.78); }
   100% { opacity: 0; background: rgba(0,0,0,0); }
 }
 .cutin-band {
-  width: 132%; height: 245px; position: relative;
-  transform: rotate(-7deg);
+  width: 140%; height: 270px; position: relative;
+  transform: rotate(-8deg);
   display: flex; align-items: center; justify-content: center;
-  background: linear-gradient(90deg, rgba(5,8,18,0.95), var(--cutin-acc, #38bdf8), rgba(255,255,255,0.45), var(--cutin-acc, #38bdf8), rgba(5,8,18,0.95));
-  border-top: 4px solid #fff; border-bottom: 4px solid #fff;
-  box-shadow: 0 0 80px var(--cutin-acc, #38bdf8), inset 0 0 40px rgba(255,255,255,0.35);
+  background: linear-gradient(90deg, rgba(4,6,14,0.96), var(--cutin-acc, #38bdf8), rgba(255,255,255,0.68), var(--cutin-acc, #38bdf8), rgba(4,6,14,0.96));
+  border-top: 5px solid #fff; border-bottom: 5px solid #fff;
+  box-shadow: 0 0 110px var(--cutin-acc, #38bdf8), inset 0 0 55px rgba(255,255,255,0.45);
   overflow: hidden;
 }
 .cutin-speed {
@@ -472,16 +472,35 @@ button, input {
 }
 @keyframes cutinSpeed { from{transform:translateX(0)} to{transform:translateX(-56px)} }
 .cutin-hero {
-  height: 330px; width: auto; object-fit: contain; z-index: 2;
-  transform: rotate(7deg);
-  filter: drop-shadow(0 0 34px #fff) drop-shadow(0 0 18px var(--cutin-acc, #38bdf8));
-  animation: cutinSlide 0.96s cubic-bezier(.16,1,.3,1) forwards;
+  height: 390px; width: auto; object-fit: contain; z-index: 2;
+  transform: rotate(8deg);
+  filter: drop-shadow(0 0 42px #fff) drop-shadow(0 0 22px var(--cutin-acc, #38bdf8));
+  animation: cutinSlide 2.35s cubic-bezier(.16,1,.3,1) forwards;
 }
 @keyframes cutinSlide {
-  0% { transform: translateX(-180px) rotate(7deg) scale(1.38); opacity: 0; }
-  18% { transform: translateX(-14px) rotate(7deg) scale(1.12); opacity: 1; }
-  74% { transform: translateX(18px) rotate(7deg) scale(1.18); opacity: 1; }
-  100% { transform: translateX(220px) rotate(7deg) scale(1.3); opacity: 0; }
+  0% { transform: translateX(-240px) rotate(8deg) scale(1.48); opacity: 0; }
+  14% { transform: translateX(-24px) rotate(8deg) scale(1.16); opacity: 1; }
+  48% { transform: translateX(0px) rotate(8deg) scale(1.26); opacity: 1; filter: brightness(1.3) drop-shadow(0 0 48px #fff) drop-shadow(0 0 28px var(--cutin-acc, #38bdf8)); }
+  78% { transform: translateX(28px) rotate(8deg) scale(1.22); opacity: 1; }
+  100% { transform: translateX(290px) rotate(8deg) scale(1.42); opacity: 0; }
+}
+.skin-grid {
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px;
+  max-height: 60vh; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 2px;
+}
+.skin-card {
+  background: linear-gradient(180deg, #1b243b, #0d1222);
+  border: 1.5px solid var(--line-bright); border-radius: 14px;
+  padding: 8px; display: flex; flex-direction: column; align-items: center; gap: 5px;
+  position: relative;
+}
+.skin-card.equipped { border-color: var(--gold); box-shadow: 0 0 14px rgba(255,204,51,0.45); }
+.skin-card img { width: 100%; height: 142px; object-fit: contain; filter: drop-shadow(0 4px 10px rgba(0,0,0,0.8)); }
+.skin-bonus { font-size: 10px; font-weight: 800; color: var(--gold); }
+.skin-buy-row { display: flex; gap: 4px; width: 100%; }
+.skin-buy-row button {
+  flex: 1; min-height: 32px; border-radius: 9px; border: none;
+  font-size: 10px; font-weight: 800; cursor: pointer; padding: 0 4px;
 }
 .ult-btn {
   background: linear-gradient(135deg, #f59e0b, #ef4444, #a855f7) !important;
@@ -695,6 +714,7 @@ button, input {
       <div class="res-pill"><span class="dot" style="background:var(--cyan)"></span><span id="uiShards">0</span></div>
     </div>
     <div class="top-actions">
+      <button type="button" class="icon-btn" onclick="openSkinShop()">스킨</button>
       <button type="button" class="icon-btn" onclick="openCheckin()">출석<span id="checkinDot" class="badge-dot hidden"></span></button>
       <button type="button" class="icon-btn" onclick="toggleSound()" id="soundBtn">음 ON</button>
       <button type="button" class="icon-btn" onclick="openAccountModal()" id="acctBtn">내 정보</button>
@@ -990,8 +1010,99 @@ const HERO_ART = {
   30: "assets/h20.png",
 };
 
+const SKINS = [
+  { id: "spidey_sym", tier: 15, name: "심비오트 블랙 슈트", img: "assets/s_spidey_sym.png", gemCost: 120, goldCost: 600000, bonus: 0.20, desc: "외계 심비오트와 결합한 칠흑의 스파이더맨!" },
+  { id: "spidey_iron", tier: 15, name: "아이언 스파이더", img: "assets/s_spidey_iron.png", gemCost: 180, goldCost: 1500000, bonus: 0.28, desc: "4개의 황금 기계 다리가 달린 나노 아머!" },
+  { id: "venom_anti", tier: 17, name: "안티-베놈", img: "assets/s_venom_anti.png", gemCost: 180, goldCost: 1800000, bonus: 0.25, desc: "순백의 정화 심비오트로 반전된 베놈!" },
+  { id: "venom_agent", tier: 17, name: "에이전트 베놈", img: "assets/s_venom_agent.png", gemCost: 150, goldCost: 1200000, bonus: 0.22, desc: "택티컬 아머와 화기로 무장한 특수 요원 폼!" },
+  { id: "gr_cosmic", tier: 22, name: "코스믹 고스트 라이더", img: "assets/s_gr_cosmic.png", gemCost: 280, goldCost: 5000000, bonus: 0.32, desc: "우주의 힘을 얻은 전설의 우주 현상금 사냥꾼!" },
+  { id: "gr_blue", tier: 22, name: "블루 헬파이어 라이더", img: "assets/s_gr_blue.png", gemCost: 220, goldCost: 3500000, bonus: 0.26, desc: "푸른 지옥불로 영혼을 태우는 각성 버전!" },
+  { id: "sw_classic", tier: 25, name: "오리진 클래식 코스튬", img: "assets/s_sw_classic.png", gemCost: 260, goldCost: 6000000, bonus: 0.28, desc: "원작 코믹스의 클래식 스칼렛 마녀 복장!" },
+  { id: "sw_darkhold", tier: 25, name: "다크홀드 마녀 퀸", img: "assets/s_sw_darkhold.png", gemCost: 340, goldCost: 9000000, bonus: 0.35, desc: "금서 다크홀드로 각성한 혼돈의 여왕!" },
+  { id: "ph_dark", tier: 29, name: "다크 피닉스", img: "assets/s_ph_dark.png", gemCost: 380, goldCost: 12000000, bonus: 0.35, desc: "파괴의 불꽃으로 물든 다크 피닉스 포스!" },
+  { id: "ph_white", tier: 29, name: "화이트 피닉스", img: "assets/s_ph_white.png", gemCost: 450, goldCost: 18000000, bonus: 0.42, desc: "왕관의 순백 신격! 궁극의 피닉스 형태!" },
+];
+
+function getHeroArt(tier) {
+  if (state && state.equippedSkins && state.equippedSkins[tier]) {
+    const sk = SKINS.find(x => x.id === state.equippedSkins[tier]);
+    if (sk) return sk.img;
+  }
+  return HERO_ART[tier] || "";
+}
+
+function getSkinBonus(tier) {
+  if (state && state.equippedSkins && state.equippedSkins[tier]) {
+    const sk = SKINS.find(x => x.id === state.equippedSkins[tier]);
+    if (sk) return sk.bonus || 0;
+  }
+  return 0;
+}
+
+function openSkinShop() {
+  if (!state.ownedSkins) state.ownedSkins = {};
+  if (!state.equippedSkins) state.equippedSkins = {};
+  let modal = document.getElementById("skinShopModal");
+  if (!modal) {
+    modal = document.createElement("div");
+    modal.id = "skinShopModal";
+    modal.className = "modal-backdrop";
+    modal.innerHTML = `<div class="modal-card">
+      <div class="modal-head"><div class="modal-title">스킨 상점 (원작 코믹스 에디션)</div><button type="button" class="close-btn" onclick="closeModal('skinShopModal')">✕</button></div>
+      <div style="font-size:11px;color:var(--muted);margin-bottom:8px">구매·장착하면 아레나, 보드, 필살기 컷신까지 전부 스킨 일러스트로 바뀌고 공격력이 크게 오릅니다!</div>
+      <div class="skin-grid" id="skinGrid"></div>
+    </div>`;
+    document.body.appendChild(modal);
+  }
+  document.getElementById("skinGrid").innerHTML = SKINS.map(s => {
+    const h = HEROES[s.tier - 1];
+    const owned = !!state.ownedSkins[s.id];
+    const eq = state.equippedSkins[s.tier] === s.id;
+    return `<div class="skin-card ${eq?'equipped':''}">
+      <div style="font-size:9px;color:var(--cyan);font-weight:800">T${s.tier} ${h.name}</div>
+      <img src="${s.img}" alt="${s.name}">
+      <div style="font-size:11.5px;font-weight:900;text-align:center">${s.name}</div>
+      <div class="skin-bonus">공격력 +${Math.round(s.bonus*100)}%</div>
+      ${owned
+        ? `<button type="button" class="btn-primary" style="min-height:32px;font-size:11px;background:${eq?'#334155':'linear-gradient(135deg,#2563eb,#7c3aed)'};box-shadow:none" onclick="toggleEquipSkin('${s.id}')">${eq?'장착 해제 (기본)':'장착하기'}</button>`
+        : `<div class="skin-buy-row">
+             <button type="button" style="background:#dc2626;color:#fff" onclick="buySkin('${s.id}','gems')">루비 ${s.gemCost}</button>
+             <button type="button" style="background:#d97706;color:#fff" onclick="buySkin('${s.id}','gold')">${fmt(s.goldCost)} G</button>
+           </div>`}
+    </div>`;
+  }).join("");
+  modal.classList.remove("hidden");
+}
+
+function buySkin(id, cur) {
+  const s = SKINS.find(x => x.id === id); if (!s) return;
+  if (!state.ownedSkins) state.ownedSkins = {};
+  if (!state.equippedSkins) state.equippedSkins = {};
+  if (cur === "gems") {
+    if (state.gems < s.gemCost) { toast("루비가 부족해요!"); return; }
+    state.gems -= s.gemCost;
+  } else {
+    if (state.gold < s.goldCost) { toast("골드가 부족해요!"); return; }
+    state.gold -= s.goldCost;
+  }
+  state.ownedSkins[id] = true;
+  state.equippedSkins[s.tier] = id;
+  playTone(880, 0.2, "triangle", 0.1);
+  toast(`스킨 획득 & 장착! ${s.name}`);
+  saveState(); renderAll(); openSkinShop();
+}
+
+function toggleEquipSkin(id) {
+  const s = SKINS.find(x => x.id === id); if (!s) return;
+  if (!state.equippedSkins) state.equippedSkins = {};
+  if (state.equippedSkins[s.tier] === id) delete state.equippedSkins[s.tier];
+  else state.equippedSkins[s.tier] = id;
+  playTone(620, 0.1, "triangle", 0.08);
+  saveState(); renderAll(); openSkinShop();
+}
+
 function heroFullImg(tier) {
-  const src = HERO_ART[tier];
+  const src = getHeroArt(tier);
   if (src) {
     const h = HEROES[tier - 1] || HEROES[0];
     return `<img src="${src}" alt="${h.name}" style="filter:drop-shadow(0 0 ${tier>=15?18:10}px ${h.acc}aa)">`;
@@ -1037,8 +1148,9 @@ function animeNoseMouth(y, mouth = "smirk") {
 
 function heroSvg(tier, size = 48) {
   const h = HEROES[tier - 1] || HEROES[0];
-  if (HERO_ART[tier]) {
-    return `<img src="${HERO_ART[tier]}" width="${size}" height="${size}" class="hero-img-thumb" alt="${h.name}" style="width:${size}px;height:${size}px;border:1.8px solid ${h.acc};box-shadow:0 0 ${tier>=15?10:4}px ${h.acc}66">`;
+  const src = getHeroArt(tier);
+  if (src) {
+    return `<img src="${src}" width="${size}" height="${size}" class="hero-img-thumb" alt="${h.name}" style="width:${size}px;height:${size}px;border:1.8px solid ${h.acc};box-shadow:0 0 ${tier>=15?10:4}px ${h.acc}66">`;
   }
   let art = "";
   const bgBurst = `<path d="M32 32 L12 0 L24 0 Z M32 32 L40 0 L52 0 Z M32 32 L64 14 L64 26 Z M32 32 L0 14 L0 26 Z" fill="#fff" opacity="0.1"/>`;
@@ -1263,13 +1375,13 @@ function triggerUltimateCutin(tier, force = false) {
   const ov = document.getElementById("cutinOverlay");
   const band = document.getElementById("cutinBand");
   const img = document.getElementById("cutinImg");
-  if (!ov || !band || !img || !HERO_ART[tier]) return;
+  if (!ov || !band || !img || !getHeroArt(tier)) return;
   band.style.setProperty("--cutin-acc", h.acc);
-  img.src = HERO_ART[tier];
+  img.src = getHeroArt(tier);
   ov.classList.remove("play");
   void ov.offsetWidth;
   ov.classList.add("play");
-  flashArena(h.acc, 0.42);
+  flashArena(h.acc, 0.48);
   shakeArena("lg");
 }
 
@@ -1281,36 +1393,40 @@ function castUltimateSkill() {
     toast(`필살기 충전 중! ${Math.ceil((ultReadyAt - now) / 1000)}초`);
     return;
   }
-  ultReadyAt = now + 8000;
+  ultReadyAt = now + 28000;
   triggerUltimateCutin(tier, true);
-  playTone(140, 0.25, "sawtooth", 0.09);
-  setTimeout(() => { playTone(320, 0.28, "triangle", 0.09); }, 180);
+  playTone(120, 0.35, "sawtooth", 0.1);
+  setTimeout(() => { playTone(240, 0.35, "triangle", 0.1); }, 320);
+  setTimeout(() => { playTone(520, 0.4, "sawtooth", 0.09); }, 980);
 
-  // Triple grand FX bursts + huge ultimate strike!
-  triggerTierAttackFx(Math.max(tier, 22), true);
+  // Epic 2.4s multi-phase cutscene followed by 4 consecutive stage/boss sweeps!
+  setTimeout(() => triggerTierAttackFx(28, true), 480);
+  setTimeout(() => triggerTierAttackFx(30, true), 1150);
   setTimeout(() => {
-    triggerTierAttackFx(tier, true);
-    const dmg = getHeroDmg(tier) * (10 + Math.floor(tier * 0.35));
-    state.villainHp -= dmg;
-    spawnDmgFloat(fmt(dmg) + "!!", "dmg-float mythic");
-    const vAv = document.getElementById("villainSvg");
-    vAv.classList.remove("hit"); void vAv.offsetWidth; vAv.classList.add("hit");
-    setTimeout(() => vAv.classList.remove("hit"), 180);
-    if (state.villainHp <= 0) {
+    let killed = 0, totalGold = 0, totalGems = 0, totalShards = 0;
+    for (let wave = 0; wave < 4; wave++) {
       const isBoss = state.stage % 5 === 0;
       const goldGain = Math.floor(25 * Math.pow(1.48, state.stage - 1) * (1 + state.upgrades.goldBonus * 0.15) * (isBoss ? 3.5 : 1));
-      state.gold += goldGain; state.stats.kills++;
+      totalGold += goldGain; state.gold += goldGain; state.stats.kills++; killed++;
       if (isBoss) {
-        const gemGain = 8 + Math.floor(state.stage / 2);
-        state.gems += gemGain; state.shards += 6 + state.stage;
-        toast(`보스 처치! +${fmt(goldGain)} G, +${gemGain} 루비`);
-        flashArena("#ffcc33", 0.45);
-      } else state.shards += Math.max(1, Math.floor(state.stage / 3));
+        const g = 8 + Math.floor(state.stage / 2);
+        totalGems += g; state.gems += g;
+        const sh = 6 + state.stage;
+        totalShards += sh; state.shards += sh;
+      } else {
+        const sh = Math.max(1, Math.floor(state.stage / 3));
+        totalShards += sh; state.shards += sh;
+      }
       if (!state.repeatStage) { state.stage += 1; if (state.stage > state.maxStage) state.maxStage = state.stage; }
-      setupStageHp(true); saveState();
+      setupStageHp(true);
     }
-    renderArena(); renderTop();
-  }, 420);
+    triggerTierAttackFx(tier, true);
+    flashArena("#ffcc33", 0.55);
+    shakeArena("lg");
+    spawnDmgFloat("4× WIPE!!", "dmg-float mythic");
+    toast(`필살기 대폭발! ${killed}연속 격파 (+${fmt(totalGold)} G, 루비 +${totalGems})`);
+    saveState(); renderArena(); renderTop();
+  }, 1780);
   renderArena();
 }
 
@@ -1671,7 +1787,7 @@ function getHeroDmg(tier) {
   if (tier <= 0) return 0;
   const h = HEROES[tier - 1];
   const hLv = state.heroLevels[tier] || 1;
-  return h.dmg * Math.pow(1.48, hLv - 1) * (1 + state.upgrades.atk * 0.38) * (1 + Math.max(0, state.skills.powerShot - 1) * 0.28);
+  return h.dmg * Math.pow(1.48, hLv - 1) * (1 + state.upgrades.atk * 0.38) * (1 + Math.max(0, state.skills.powerShot - 1) * 0.28) * (1 + getSkinBonus(tier));
 }
 function getBestHeroTier() { let best = 0; for (const t of state.board) if (t > best) best = t; return best; }
 function getActiveHeroTier() {
