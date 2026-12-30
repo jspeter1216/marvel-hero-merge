@@ -2235,6 +2235,8 @@ function vipAllHeroState(nick) {
   s.discoveredVillains = {};
   VILLAINS.forEach(v => { s.discoveredVillains[v.id] = true; });
   s.skills = { powerShot: 8, shadowClone: 8, bombShot: 8, lightning: 8, hellfire: 8 };
+  s.ownedSkins = {};
+  SKINS.forEach(sk => { s.ownedSkins[sk.id] = true; });
   s.stage = 1; s.maxStage = 100;
   s.villainMaxHp = getStageMaxHp(1); s.villainHp = s.villainMaxHp;
   return s;
@@ -2279,11 +2281,13 @@ function submitAuth() {
     try { loaded = JSON.parse(localStorage.getItem(userKey("jspeterr")) || "null"); } catch (e) {}
     if (!loaded || Object.keys(loaded.discovered || {}).length < 45 || loaded.maxSlots < 45) {
       loaded = vipAllHeroState("jspeterr");
-      localStorage.setItem(userKey("jspeterr"), JSON.stringify(loaded));
     }
+    if (!loaded.ownedSkins) loaded.ownedSkins = {};
+    SKINS.forEach(sk => { loaded.ownedSkins[sk.id] = true; });
+    localStorage.setItem(userKey("jspeterr"), JSON.stringify(loaded));
     localStorage.setItem(STORAGE_LAST_KEY, "jspeterr");
     enterGame("jspeterr", loaded, false);
-    toast("VIP 계정! T1~T45 전 히어로 45명 전원 보유 완료!");
+    toast(`VIP 계정! T1~T45 전 히어로 + 스킨 ${SKINS.length}종 전원 보유 완료!`);
     return;
   }
 
@@ -2949,8 +2953,13 @@ if (lastNick) {
   if (found) {
     let loaded = null;
     try { loaded = JSON.parse(localStorage.getItem(userKey(lastNick)) || "null"); } catch (e) {}
-    if (lastNick.toLowerCase() === "jspeterr" && (!loaded || Object.keys(loaded.discovered || {}).length < 45 || (loaded.maxSlots || 0) < 45)) {
-      loaded = vipAllHeroState("jspeterr");
+    if (lastNick.toLowerCase() === "jspeterr" && (!loaded || Object.keys(loaded.discovered || {}).length < 45 || (loaded.maxSlots || 0) < 45 || Object.keys((loaded && loaded.ownedSkins) || {}).length < SKINS.length)) {
+      if (!loaded || Object.keys(loaded.discovered || {}).length < 45 || (loaded.maxSlots || 0) < 45) {
+        loaded = vipAllHeroState("jspeterr");
+      } else {
+        if (!loaded.ownedSkins) loaded.ownedSkins = {};
+        SKINS.forEach(sk => { loaded.ownedSkins[sk.id] = true; });
+      }
       localStorage.setItem(userKey("jspeterr"), JSON.stringify(loaded));
     }
     if (loaded) enterGame(lastNick, Object.assign(defaultState(lastNick), loaded), false);
