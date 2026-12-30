@@ -1133,13 +1133,16 @@ const RARITY_META = {
 };
 
 const SKINS = [
-  // === SECRET (BOX ONLY 0.5% — FEMALE HEROES ONLY!) ===
+  // === SECRET (BOX ONLY 0.5% — 10 ULTRA-RARE!) ===
   { id: "ss_bw", tier: 1, rarity: "secret", boxOnly: true, name: "셀레스티얼 스칼렛 퀸", img: "assets/ss_bw.png", bonus: 0.62, desc: "시크릿! 천상의 붉은 날개를 두른 여왕 블랙 위도우" },
   { id: "ss_psy", tier: 13, rarity: "secret", boxOnly: true, name: "문라이트 버터플라이", img: "assets/ss_psy.png", bonus: 0.66, desc: "시크릿! 달빛 나비의 영혼을 머금은 황후 사일록" },
   { id: "ss_rogue", tier: 16, rarity: "secret", boxOnly: true, name: "에메랄드 발키리", img: "assets/ss_rogue.png", bonus: 0.68, desc: "시크릿! 황금 날개의 전쟁 여신 로그" },
   { id: "ss_storm", tier: 18, rarity: "secret", boxOnly: true, name: "은하수 번개 여제", img: "assets/ss_storm.png", bonus: 0.72, desc: "시크릿! 오로라와 은하수를 부리는 스톰" },
-  { id: "ss_sw", tier: 25, rarity: "secret", boxOnly: true, name: "크림슨 코스모스 성녀", img: "assets/ss_sw.png", bonus: 0.78, desc: "시크릿! 우주의 혼돈을 다스리는 스칼렛 위치" },
-  { id: "ss_cm", tier: 26, rarity: "secret", boxOnly: true, name: "솔라 엔젤 여제", img: "assets/ss_cm.png", bonus: 0.80, desc: "시크릿! 여섯 날개의 태양신 캡틴 마블" },
+  { id: "ss_im", tier: 19, rarity: "secret", boxOnly: true, name: "셀레스티얼 갓킬러 Mk.∞", img: "assets/ss_im.png", bonus: 0.74, desc: "시크릿! 천상의 날개 병기를 펼친 신화급 아이언맨" },
+  { id: "ss_gr", tier: 22, rarity: "secret", boxOnly: true, name: "심연의 헬로드", img: "assets/ss_gr.png", bonus: 0.76, desc: "시크릿! 지옥불 날개와 붉은 용을 부리는 고스트 라이더" },
+  { id: "ss_thor", tier: 23, rarity: "secret", boxOnly: true, name: "올파더 오메가", img: "assets/ss_thor.png", bonus: 0.78, desc: "시크릿! 쌍번개룡과 바이프로스트 망토의 신왕 토르" },
+  { id: "ss_sw", tier: 25, rarity: "secret", boxOnly: true, name: "크림슨 코스모스 성녀", img: "assets/ss_sw.png", bonus: 0.80, desc: "시크릿! 우주의 혼돈을 다스리는 스칼렛 위치" },
+  { id: "ss_cm", tier: 26, rarity: "secret", boxOnly: true, name: "솔라 엔젤 여제", img: "assets/ss_cm.png", bonus: 0.82, desc: "시크릿! 여섯 날개의 태양신 캡틴 마블" },
   { id: "ss_ph", tier: 29, rarity: "secret", boxOnly: true, name: "오메가 스타라이트 피닉스", img: "assets/ss_ph.png", bonus: 0.88, desc: "시크릿! 은하계 날개를 펼친 궁극의 진 그레이" },
 
   // === MYTHIC / LEGENDARY / RARE (SHOP + BOX!) ===
@@ -1155,19 +1158,44 @@ const SKINS = [
   { id: "venom_agent", tier: 17, rarity: "rare", name: "에이전트 베놈", img: "assets/s_venom_agent.png", gemCost: 100, goldCost: 850000, bonus: 0.22, desc: "택티컬 아머와 화기로 무장한 특수 요원 폼!" },
   { id: "storm_white", tier: 18, rarity: "leg", name: "오리진 화이트 퀸", img: "assets/s_storm_white.png", gemCost: 180, goldCost: 2000000, bonus: 0.28, desc: "90년대 엑스맨을 상징하는 순백의 폭풍 여신!" },
   { id: "storm_punk", tier: 18, rarity: "rare", name: "펑크 록 레더", img: "assets/s_storm_punk.png", gemCost: 110, goldCost: 1100000, bonus: 0.24, desc: "모호크 헤어와 스터드 재킷의 전설적 펑크 스톰!" },
+  { id: "im_silver", tier: 19, rarity: "rare", name: "실버 센추리온", img: "assets/s_im_silver.png", gemCost: 120, goldCost: 1400000, bonus: 0.22, desc: "클래식 레드&실버 중장갑 아이언맨 아머!" },
+  { id: "im_cosmic", tier: 19, rarity: "myth", name: "갓킬러 코스믹 아머", img: "assets/s_im_cosmic.png", gemCost: 310, goldCost: 6200000, bonus: 0.36, desc: "우주의 힘을 두른 나노 갓킬러 아머!" },
+  { id: "vis_white", tier: 20, rarity: "rare", name: "화이트 비전", img: "assets/s_vis_white.png", gemCost: 120, goldCost: 1600000, bonus: 0.22, desc: "감정을 지우고 재기동한 순백의 비전!" },
+  { id: "vis_gold", tier: 20, rarity: "leg", name: "솔라 골드 비전", img: "assets/s_vis_gold.png", gemCost: 200, goldCost: 3000000, bonus: 0.29, desc: "태양빛 황금 갑주를 두른 미래형 비전!" },
+  { id: "hulk_world", tier: 21, rarity: "leg", name: "월드 브레이커 헐크", img: "assets/s_hulk_world.png", gemCost: 210, goldCost: 3200000, bonus: 0.30, desc: "사카르 행성 최강의 검투사 헐크!" },
+  { id: "hulk_red", tier: 21, rarity: "leg", name: "레드 헐크", img: "assets/s_hulk_red.png", gemCost: 220, goldCost: 3600000, bonus: 0.31, desc: "열기를 내뿜는 분노의 붉은 타이탄!" },
   { id: "gr_cosmic", tier: 22, rarity: "myth", name: "코스믹 고스트 라이더", img: "assets/s_gr_cosmic.png", gemCost: 290, goldCost: 5500000, bonus: 0.36, desc: "우주의 힘을 얻은 전설의 우주 현상금 사냥꾼!" },
   { id: "gr_blue", tier: 22, rarity: "leg", name: "블루 헬파이어 라이더", img: "assets/s_gr_blue.png", gemCost: 190, goldCost: 3200000, bonus: 0.28, desc: "푸른 지옥불로 영혼을 태우는 각성 버전!" },
+  { id: "thor_rune", tier: 23, rarity: "myth", name: "룬 킹 토르", img: "assets/s_thor_rune.png", gemCost: 340, goldCost: 8500000, bonus: 0.38, desc: "룬의 지혜로 신격을 초월한 왕 토르!" },
+  { id: "thor_cosmic", tier: 23, rarity: "leg", name: "헤럴드 코스믹 토르", img: "assets/s_thor_cosmic.png", gemCost: 240, goldCost: 5000000, bonus: 0.31, desc: "우주의 전령으로 각성한 칠흑의 토르!" },
+  { id: "ds_def", tier: 24, rarity: "leg", name: "디펜더 아스트랄", img: "assets/s_ds_def.png", gemCost: 230, goldCost: 4800000, bonus: 0.30, desc: "모던 코트를 두른 디펜더 닥터 스트레인지!" },
+  { id: "ds_supreme", tier: 24, rarity: "myth", name: "슈프림 소서러", img: "assets/s_ds_supreme.png", gemCost: 350, goldCost: 9200000, bonus: 0.39, desc: "멀티버스를 지배하는 어둠의 대마법사!" },
   { id: "sw_classic", tier: 25, rarity: "leg", name: "오리진 클래식 코스튬", img: "assets/s_sw_classic.png", gemCost: 220, goldCost: 5200000, bonus: 0.30, desc: "원작 코믹스의 클래식 스칼렛 마녀 복장!" },
   { id: "sw_darkhold", tier: 25, rarity: "myth", name: "다크홀드 마녀 퀸", img: "assets/s_sw_darkhold.png", gemCost: 340, goldCost: 9500000, bonus: 0.38, desc: "금서 다크홀드로 각성한 혼돈의 여왕!" },
   { id: "cm_binary", tier: 26, rarity: "myth", name: "바이너리 코스믹 폼", img: "assets/s_cm_binary.png", gemCost: 330, goldCost: 10000000, bonus: 0.38, desc: "별의 불꽃으로 각성한 바이너리 캡틴 마블!" },
   { id: "cm_classic", tier: 26, rarity: "leg", name: "블랙 라이트닝 클래식", img: "assets/s_cm_classic.png", gemCost: 240, goldCost: 7000000, bonus: 0.30, desc: "원작 코믹스 미즈 마블의 전설적 블랙&골드 룩!" },
+  { id: "ss_black", tier: 27, rarity: "myth", name: "실버 서퍼 블랙", img: "assets/s_ss_black.png", gemCost: 330, goldCost: 10500000, bonus: 0.37, desc: "어둠의 우주를 가르는 칠흑의 전령!" },
+  { id: "ss_gold", tier: 27, rarity: "leg", name: "솔라 골드 서퍼", img: "assets/s_ss_gold.png", gemCost: 260, goldCost: 7800000, bonus: 0.32, desc: "황금빛 항성 에너지를 두른 서퍼!" },
+  { id: "odin_young", tier: 28, rarity: "leg", name: "젊은 전성기 오딘", img: "assets/s_odin_young.png", gemCost: 280, goldCost: 8500000, bonus: 0.33, desc: "젊은 시절 창을 휘두르던 아스가르드 정복왕!" },
+  { id: "odin_cosmic", tier: 28, rarity: "myth", name: "디스트로이어 아머 오딘", img: "assets/s_odin_cosmic.png", gemCost: 390, goldCost: 14000000, bonus: 0.42, desc: "천상의 디스트로이어 갑옷을 두른 오딘!" },
   { id: "ph_dark", tier: 29, rarity: "myth", name: "다크 피닉스", img: "assets/s_ph_dark.png", gemCost: 360, goldCost: 12000000, bonus: 0.40, desc: "파괴의 불꽃으로 물든 다크 피닉스 포스!" },
   { id: "ph_white", tier: 29, rarity: "myth", name: "화이트 피닉스", img: "assets/s_ph_white.png", gemCost: 440, goldCost: 18000000, bonus: 0.46, desc: "왕관의 순백 신격! 궁극의 피닉스 형태!" },
+  { id: "lt_nebula", tier: 30, rarity: "myth", name: "네뷸라 심판자", img: "assets/s_lt_nebula.png", gemCost: 420, goldCost: 16000000, bonus: 0.44, desc: "성운의 빛으로 다중우주를 심판하는 신격!" },
+  { id: "lt_prime", tier: 30, rarity: "myth", name: "오메가 프라임 신격", img: "assets/s_lt_prime.png", gemCost: 490, goldCost: 24000000, bonus: 0.50, desc: "순백의 황금 고리로 빛나는 절대 심판자!" },
 ];
 
 const SKIN_FX = {
   ss_bw: "#fb7185", ss_psy: "#e879f9", ss_rogue: "#34d399", ss_storm: "#38bdf8",
+  ss_im: "#fde047", ss_gr: "#ef4444", ss_thor: "#67e8f9",
   ss_sw: "#f43f5e", ss_cm: "#fde047", ss_ph: "#f0abfc",
+  im_silver: "#e2e8f0", im_cosmic: "#facc15",
+  vis_white: "#e0f2fe", vis_gold: "#fbbf24",
+  hulk_world: "#4ade80", hulk_red: "#ef4444",
+  thor_rune: "#fde047", thor_cosmic: "#c084fc",
+  ds_def: "#fb7185", ds_supreme: "#d946ef",
+  ss_black: "#a855f7", ss_gold: "#facc15",
+  odin_young: "#fbbf24", odin_cosmic: "#f97316",
+  lt_nebula: "#c084fc", lt_prime: "#fef08a",
   bw_white: "#e0f2fe", bw_gold: "#facc15",
   psy_red: "#fb7185", psy_xforce: "#c084fc",
   spidey_sym: "#cbd5e1", spidey_iron: "#fbbf24",
@@ -1219,7 +1247,7 @@ function openSkinShop(tab) {
     modal.innerHTML = `<div class="modal-card">
       <div class="modal-head"><div class="modal-title">✨ 스킨 갤러리 & 뽑기 상자</div><button type="button" class="close-btn" onclick="closeModal('skinShopModal')">✕</button></div>
       <div class="skin-tabs">
-        <button type="button" class="skin-tab" id="skTabShop" onclick="openSkinShop('shop')">스킨 상점 (27)</button>
+        <button type="button" class="skin-tab" id="skTabShop" onclick="openSkinShop('shop')">스킨 상점 (46)</button>
         <button type="button" class="skin-tab" id="skTabGacha" onclick="openSkinShop('gacha')">스킨 상자 뽑기</button>
       </div>
       <div id="skinShopBody"></div>
@@ -1230,7 +1258,7 @@ function openSkinShop(tab) {
   document.getElementById("skTabGacha").classList.toggle("active", currentSkinTab === "gacha");
   const body = document.getElementById("skinShopBody");
   if (currentSkinTab === "shop") {
-    body.innerHTML = `<div style="font-size:11px;color:#475569;margin-bottom:8px;font-weight:600">장착 시 공격력·오라·공격 이펙트·필살기 컷신 전부 변경! <b style="color:#db2777">시크릿(여캐 전용)</b>은 상자에서만 극악 확률로 나옵니다.</div>
+    body.innerHTML = `<div style="font-size:11px;color:#475569;margin-bottom:8px;font-weight:600">장착 시 공격력·오라·공격 이펙트·필살기 컷신 전부 변경! <b style="color:#db2777">시크릿 10종</b>은 상자에서만 극악 확률(0.5%)로 나옵니다.</div>
     <div class="skin-grid">${SKINS.map(s => {
       const h = HEROES[s.tier - 1];
       const rm = RARITY_META[s.rarity] || RARITY_META.rare;
@@ -1274,7 +1302,7 @@ function openSkinShop(tab) {
           <div style="font-size:10px;font-weight:900;text-align:center">${s.name}</div>
           <div style="font-size:9.5px;font-weight:900;color:${r.isNew?'#16a34a':'#d97706'}">${r.isNew?'NEW 획득!':`중복 +${r.refund} 루비`}</div>
         </div>`;
-      }).join("")}</div>` : `<div style="margin-top:16px;font-size:11.5px;color:#64748b">상자를 열어 <b>시크릿 여캐 스킨(0.5%)</b>에 도전해 보세요!</div>`}
+      }).join("")}</div>` : `<div style="margin-top:16px;font-size:11.5px;color:#64748b">상자를 열어 <b>시크릿 스킨 10종(0.5%)</b>에 도전해 보세요!</div>`}
     </div>`;
   }
   modal.classList.remove("hidden");
