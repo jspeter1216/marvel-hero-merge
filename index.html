@@ -538,6 +538,58 @@ button, input {
 }
 #skinShopModal .modal-title { color: #1e293b !important; }
 #skinShopModal .close-btn { background: #e2e8f0 !important; color: #334155 !important; border-color: #cbd5e1 !important; }
+.skin-shop-cta {
+  background: linear-gradient(135deg, #ec4899, #f59e0b) !important;
+  color: #fff !important;
+  border: 1.5px solid #fef08a !important;
+  font-weight: 900 !important;
+  box-shadow: 0 0 12px rgba(236,72,153,0.6) !important;
+}
+.skin-tabs { display: flex; gap: 6px; margin-bottom: 10px; }
+.skin-tab {
+  flex: 1; min-height: 36px; border-radius: 11px; border: 1.5px solid #cbd5e1;
+  background: #e2e8f0; color: #334155; font-size: 12px; font-weight: 900; cursor: pointer;
+}
+.skin-tab.active {
+  background: linear-gradient(135deg, #ec4899, #8b5cf6); color: #fff; border-color: transparent;
+}
+.rarity-pill {
+  font-size: 9px; font-weight: 900; padding: 2px 7px; border-radius: 99px; color: #fff; letter-spacing: 0.3px;
+}
+.rar-rare { background: #2563eb; }
+.rar-leg { background: linear-gradient(135deg, #f59e0b, #ea580c); }
+.rar-myth { background: linear-gradient(135deg, #9333ea, #e11d48); }
+.rar-secret {
+  background: linear-gradient(90deg, #ff2e88, #facc15, #22d3ee, #a855f7, #ff2e88);
+  background-size: 300% 100%;
+  animation: holoShift 2.2s linear infinite;
+  color: #0f172a;
+}
+@keyframes holoShift { from{background-position:0% 0%} to{background-position:300% 0%} }
+.skin-card.secret-card {
+  background: linear-gradient(135deg, #fff1f2, #fef9c3, #e0f2fe, #f3e8ff);
+  border: 2.5px solid #ec4899;
+  box-shadow: 0 0 20px rgba(236,72,153,0.42), 0 0 10px rgba(56,189,248,0.35);
+}
+.gacha-panel {
+  background: linear-gradient(180deg, #ffffff, #fdf2f8);
+  border: 1.5px solid #f9a8d4; border-radius: 16px; padding: 12px; text-align: center;
+  color: #0f172a;
+}
+.gacha-btn-row { display: flex; gap: 8px; margin-top: 10px; }
+.gacha-btn-row button {
+  flex: 1; min-height: 44px; border-radius: 12px; border: none; color: #fff;
+  font-size: 13px; font-weight: 900; cursor: pointer;
+  box-shadow: 0 4px 12px rgba(236,72,153,0.32);
+}
+.gacha-rates {
+  display: flex; justify-content: space-around; margin-top: 9px; font-size: 10px; font-weight: 800; color: #475569;
+  background: #f1f5f9; border-radius: 10px; padding: 6px;
+}
+.gacha-results {
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px;
+  max-height: 40vh; overflow-y: auto; -webkit-overflow-scrolling: touch;
+}
 .skin-grid {
   display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;
   max-height: 62vh; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 3px;
@@ -770,7 +822,7 @@ button, input {
       <div class="res-pill"><span class="dot" style="background:var(--cyan)"></span><span id="uiShards">0</span></div>
     </div>
     <div class="top-actions">
-      <button type="button" class="icon-btn" onclick="openSkinShop()">스킨</button>
+      <button type="button" class="icon-btn skin-shop-cta" onclick="openSkinShop('shop')">스킨·뽑기</button>
       <button type="button" class="icon-btn" onclick="openCheckin()">출석<span id="checkinDot" class="badge-dot hidden"></span></button>
       <button type="button" class="icon-btn" onclick="toggleSound()" id="soundBtn">음 ON</button>
       <button type="button" class="icon-btn" onclick="openAccountModal()" id="acctBtn">내 정보</button>
@@ -1073,30 +1125,49 @@ const HERO_ART = {
   30: "assets/h20.png",
 };
 
+const RARITY_META = {
+  rare: { label: "희귀", cls: "rar-rare", rate: 68, refund: 20 },
+  leg: { label: "전설", cls: "rar-leg", rate: 24, refund: 45 },
+  myth: { label: "신화", cls: "rar-myth", rate: 7.5, refund: 90 },
+  secret: { label: "시크릿", cls: "rar-secret", rate: 0.5, refund: 200 },
+};
+
 const SKINS = [
-  { id: "bw_white", tier: 1, name: "화이트 스노우 슈트", img: "assets/s_bw_white.png", gemCost: 80, goldCost: 150000, bonus: 0.22, desc: "설원 작전용 순백 스텔스 슈트!" },
-  { id: "bw_gold", tier: 1, name: "골드 엘리트 슈트", img: "assets/s_bw_gold.png", gemCost: 110, goldCost: 350000, bonus: 0.28, desc: "황금 건틀릿으로 무장한 정예 블랙 위도우!" },
-  { id: "psy_red", tier: 13, name: "크림슨 섀도우", img: "assets/s_psy_red.png", gemCost: 130, goldCost: 500000, bonus: 0.24, desc: "진홍빛 쿠노이치 클래식 사일록!" },
-  { id: "psy_xforce", tier: 13, name: "X-포스 실버 블랙", img: "assets/s_psy_xforce.png", gemCost: 160, goldCost: 900000, bonus: 0.30, desc: "은빛과 칠흑의 비밀 암살부대 X-포스 폼!" },
-  { id: "spidey_sym", tier: 15, name: "심비오트 블랙 슈트", img: "assets/s_spidey_sym.png", gemCost: 120, goldCost: 600000, bonus: 0.20, desc: "외계 심비오트와 결합한 칠흑의 스파이더맨!" },
-  { id: "spidey_iron", tier: 15, name: "아이언 스파이더", img: "assets/s_spidey_iron.png", gemCost: 180, goldCost: 1500000, bonus: 0.28, desc: "4개의 황금 기계 다리가 달린 나노 아머!" },
-  { id: "rogue_classic", tier: 16, name: "클래식 에메랄드 케이프", img: "assets/s_rogue_classic.png", gemCost: 150, goldCost: 850000, bonus: 0.24, desc: "90년대 원작 코믹스 그린&골드 망토 룩!" },
-  { id: "rogue_gold", tier: 16, name: "에메랄드 골드 아머", img: "assets/s_rogue_gold.png", gemCost: 190, goldCost: 1600000, bonus: 0.30, desc: "황금 견갑과 광채를 두른 미래형 로그!" },
-  { id: "venom_anti", tier: 17, name: "안티-베놈", img: "assets/s_venom_anti.png", gemCost: 180, goldCost: 1800000, bonus: 0.25, desc: "순백의 정화 심비오트로 반전된 베놈!" },
-  { id: "venom_agent", tier: 17, name: "에이전트 베놈", img: "assets/s_venom_agent.png", gemCost: 150, goldCost: 1200000, bonus: 0.22, desc: "택티컬 아머와 화기로 무장한 특수 요원 폼!" },
-  { id: "storm_white", tier: 18, name: "오리진 화이트 퀸", img: "assets/s_storm_white.png", gemCost: 180, goldCost: 2000000, bonus: 0.26, desc: "90년대 엑스맨을 상징하는 순백의 폭풍 여신!" },
-  { id: "storm_punk", tier: 18, name: "펑크 록 레더", img: "assets/s_storm_punk.png", gemCost: 200, goldCost: 2600000, bonus: 0.30, desc: "모호크 헤어와 스터드 재킷의 전설적 펑크 스톰!" },
-  { id: "gr_cosmic", tier: 22, name: "코스믹 고스트 라이더", img: "assets/s_gr_cosmic.png", gemCost: 280, goldCost: 5000000, bonus: 0.32, desc: "우주의 힘을 얻은 전설의 우주 현상금 사냥꾼!" },
-  { id: "gr_blue", tier: 22, name: "블루 헬파이어 라이더", img: "assets/s_gr_blue.png", gemCost: 220, goldCost: 3500000, bonus: 0.26, desc: "푸른 지옥불로 영혼을 태우는 각성 버전!" },
-  { id: "sw_classic", tier: 25, name: "오리진 클래식 코스튬", img: "assets/s_sw_classic.png", gemCost: 260, goldCost: 6000000, bonus: 0.28, desc: "원작 코믹스의 클래식 스칼렛 마녀 복장!" },
-  { id: "sw_darkhold", tier: 25, name: "다크홀드 마녀 퀸", img: "assets/s_sw_darkhold.png", gemCost: 340, goldCost: 9000000, bonus: 0.35, desc: "금서 다크홀드로 각성한 혼돈의 여왕!" },
-  { id: "cm_binary", tier: 26, name: "바이너리 코스믹 폼", img: "assets/s_cm_binary.png", gemCost: 320, goldCost: 10000000, bonus: 0.34, desc: "별의 불꽃으로 각성한 바이너리 캡틴 마블!" },
-  { id: "cm_classic", tier: 26, name: "블랙 라이트닝 클래식", img: "assets/s_cm_classic.png", gemCost: 290, goldCost: 8500000, bonus: 0.30, desc: "원작 코믹스 미즈 마블의 전설적 블랙&골드 룩!" },
-  { id: "ph_dark", tier: 29, name: "다크 피닉스", img: "assets/s_ph_dark.png", gemCost: 380, goldCost: 12000000, bonus: 0.35, desc: "파괴의 불꽃으로 물든 다크 피닉스 포스!" },
-  { id: "ph_white", tier: 29, name: "화이트 피닉스", img: "assets/s_ph_white.png", gemCost: 450, goldCost: 18000000, bonus: 0.42, desc: "왕관의 순백 신격! 궁극의 피닉스 형태!" },
+  // === SECRET (BOX ONLY 0.5% — FEMALE HEROES ONLY!) ===
+  { id: "ss_bw", tier: 1, rarity: "secret", boxOnly: true, name: "셀레스티얼 스칼렛 퀸", img: "assets/ss_bw.png", bonus: 0.62, desc: "시크릿! 천상의 붉은 날개를 두른 여왕 블랙 위도우" },
+  { id: "ss_psy", tier: 13, rarity: "secret", boxOnly: true, name: "문라이트 버터플라이", img: "assets/ss_psy.png", bonus: 0.66, desc: "시크릿! 달빛 나비의 영혼을 머금은 황후 사일록" },
+  { id: "ss_rogue", tier: 16, rarity: "secret", boxOnly: true, name: "에메랄드 발키리", img: "assets/ss_rogue.png", bonus: 0.68, desc: "시크릿! 황금 날개의 전쟁 여신 로그" },
+  { id: "ss_storm", tier: 18, rarity: "secret", boxOnly: true, name: "은하수 번개 여제", img: "assets/ss_storm.png", bonus: 0.72, desc: "시크릿! 오로라와 은하수를 부리는 스톰" },
+  { id: "ss_sw", tier: 25, rarity: "secret", boxOnly: true, name: "크림슨 코스모스 성녀", img: "assets/ss_sw.png", bonus: 0.78, desc: "시크릿! 우주의 혼돈을 다스리는 스칼렛 위치" },
+  { id: "ss_cm", tier: 26, rarity: "secret", boxOnly: true, name: "솔라 엔젤 여제", img: "assets/ss_cm.png", bonus: 0.80, desc: "시크릿! 여섯 날개의 태양신 캡틴 마블" },
+  { id: "ss_ph", tier: 29, rarity: "secret", boxOnly: true, name: "오메가 스타라이트 피닉스", img: "assets/ss_ph.png", bonus: 0.88, desc: "시크릿! 은하계 날개를 펼친 궁극의 진 그레이" },
+
+  // === MYTHIC / LEGENDARY / RARE (SHOP + BOX!) ===
+  { id: "bw_white", tier: 1, rarity: "rare", name: "화이트 스노우 슈트", img: "assets/s_bw_white.png", gemCost: 70, goldCost: 150000, bonus: 0.22, desc: "설원 작전용 순백 스텔스 슈트!" },
+  { id: "bw_gold", tier: 1, rarity: "leg", name: "골드 엘리트 슈트", img: "assets/s_bw_gold.png", gemCost: 120, goldCost: 420000, bonus: 0.28, desc: "황금 건틀릿으로 무장한 정예 블랙 위도우!" },
+  { id: "psy_red", tier: 13, rarity: "rare", name: "크림슨 섀도우", img: "assets/s_psy_red.png", gemCost: 90, goldCost: 350000, bonus: 0.24, desc: "진홍빛 쿠노이치 클래식 사일록!" },
+  { id: "psy_xforce", tier: 13, rarity: "leg", name: "X-포스 실버 블랙", img: "assets/s_psy_xforce.png", gemCost: 150, goldCost: 850000, bonus: 0.30, desc: "은빛과 칠흑의 비밀 암살부대 X-포스 폼!" },
+  { id: "spidey_sym", tier: 15, rarity: "rare", name: "심비오트 블랙 슈트", img: "assets/s_spidey_sym.png", gemCost: 90, goldCost: 500000, bonus: 0.20, desc: "외계 심비오트와 결합한 칠흑의 스파이더맨!" },
+  { id: "spidey_iron", tier: 15, rarity: "leg", name: "아이언 스파이더", img: "assets/s_spidey_iron.png", gemCost: 160, goldCost: 1400000, bonus: 0.28, desc: "4개의 황금 기계 다리가 달린 나노 아머!" },
+  { id: "rogue_classic", tier: 16, rarity: "rare", name: "클래식 에메랄드 케이프", img: "assets/s_rogue_classic.png", gemCost: 100, goldCost: 650000, bonus: 0.24, desc: "90년대 원작 코믹스 그린&골드 망토 룩!" },
+  { id: "rogue_gold", tier: 16, rarity: "leg", name: "에메랄드 골드 아머", img: "assets/s_rogue_gold.png", gemCost: 170, goldCost: 1600000, bonus: 0.30, desc: "황금 견갑과 광채를 두른 미래형 로그!" },
+  { id: "venom_anti", tier: 17, rarity: "leg", name: "안티-베놈", img: "assets/s_venom_anti.png", gemCost: 170, goldCost: 1700000, bonus: 0.26, desc: "순백의 정화 심비오트로 반전된 베놈!" },
+  { id: "venom_agent", tier: 17, rarity: "rare", name: "에이전트 베놈", img: "assets/s_venom_agent.png", gemCost: 100, goldCost: 850000, bonus: 0.22, desc: "택티컬 아머와 화기로 무장한 특수 요원 폼!" },
+  { id: "storm_white", tier: 18, rarity: "leg", name: "오리진 화이트 퀸", img: "assets/s_storm_white.png", gemCost: 180, goldCost: 2000000, bonus: 0.28, desc: "90년대 엑스맨을 상징하는 순백의 폭풍 여신!" },
+  { id: "storm_punk", tier: 18, rarity: "rare", name: "펑크 록 레더", img: "assets/s_storm_punk.png", gemCost: 110, goldCost: 1100000, bonus: 0.24, desc: "모호크 헤어와 스터드 재킷의 전설적 펑크 스톰!" },
+  { id: "gr_cosmic", tier: 22, rarity: "myth", name: "코스믹 고스트 라이더", img: "assets/s_gr_cosmic.png", gemCost: 290, goldCost: 5500000, bonus: 0.36, desc: "우주의 힘을 얻은 전설의 우주 현상금 사냥꾼!" },
+  { id: "gr_blue", tier: 22, rarity: "leg", name: "블루 헬파이어 라이더", img: "assets/s_gr_blue.png", gemCost: 190, goldCost: 3200000, bonus: 0.28, desc: "푸른 지옥불로 영혼을 태우는 각성 버전!" },
+  { id: "sw_classic", tier: 25, rarity: "leg", name: "오리진 클래식 코스튬", img: "assets/s_sw_classic.png", gemCost: 220, goldCost: 5200000, bonus: 0.30, desc: "원작 코믹스의 클래식 스칼렛 마녀 복장!" },
+  { id: "sw_darkhold", tier: 25, rarity: "myth", name: "다크홀드 마녀 퀸", img: "assets/s_sw_darkhold.png", gemCost: 340, goldCost: 9500000, bonus: 0.38, desc: "금서 다크홀드로 각성한 혼돈의 여왕!" },
+  { id: "cm_binary", tier: 26, rarity: "myth", name: "바이너리 코스믹 폼", img: "assets/s_cm_binary.png", gemCost: 330, goldCost: 10000000, bonus: 0.38, desc: "별의 불꽃으로 각성한 바이너리 캡틴 마블!" },
+  { id: "cm_classic", tier: 26, rarity: "leg", name: "블랙 라이트닝 클래식", img: "assets/s_cm_classic.png", gemCost: 240, goldCost: 7000000, bonus: 0.30, desc: "원작 코믹스 미즈 마블의 전설적 블랙&골드 룩!" },
+  { id: "ph_dark", tier: 29, rarity: "myth", name: "다크 피닉스", img: "assets/s_ph_dark.png", gemCost: 360, goldCost: 12000000, bonus: 0.40, desc: "파괴의 불꽃으로 물든 다크 피닉스 포스!" },
+  { id: "ph_white", tier: 29, rarity: "myth", name: "화이트 피닉스", img: "assets/s_ph_white.png", gemCost: 440, goldCost: 18000000, bonus: 0.46, desc: "왕관의 순백 신격! 궁극의 피닉스 형태!" },
 ];
 
 const SKIN_FX = {
+  ss_bw: "#fb7185", ss_psy: "#e879f9", ss_rogue: "#34d399", ss_storm: "#38bdf8",
+  ss_sw: "#f43f5e", ss_cm: "#fde047", ss_ph: "#f0abfc",
   bw_white: "#e0f2fe", bw_gold: "#facc15",
   psy_red: "#fb7185", psy_xforce: "#c084fc",
   spidey_sym: "#cbd5e1", spidey_iron: "#fbbf24",
@@ -1134,7 +1205,10 @@ function getSkinBonus(tier) {
   return 0;
 }
 
-function openSkinShop() {
+let currentSkinTab = "shop";
+let lastGachaResults = [];
+function openSkinShop(tab) {
+  if (tab) currentSkinTab = tab;
   if (!state.ownedSkins) state.ownedSkins = {};
   if (!state.equippedSkins) state.equippedSkins = {};
   let modal = document.getElementById("skinShopModal");
@@ -1143,30 +1217,110 @@ function openSkinShop() {
     modal.id = "skinShopModal";
     modal.className = "modal-backdrop";
     modal.innerHTML = `<div class="modal-card">
-      <div class="modal-head"><div class="modal-title">스킨 상점 (원작 코믹스 에디션)</div><button type="button" class="close-btn" onclick="closeModal('skinShopModal')">✕</button></div>
-      <div style="font-size:11px;color:var(--muted);margin-bottom:8px">구매·장착하면 아레나, 보드, 필살기 컷신까지 전부 스킨 일러스트로 바뀌고 공격력이 크게 오릅니다!</div>
-      <div class="skin-grid" id="skinGrid"></div>
+      <div class="modal-head"><div class="modal-title">✨ 스킨 갤러리 & 뽑기 상자</div><button type="button" class="close-btn" onclick="closeModal('skinShopModal')">✕</button></div>
+      <div class="skin-tabs">
+        <button type="button" class="skin-tab" id="skTabShop" onclick="openSkinShop('shop')">스킨 상점 (27)</button>
+        <button type="button" class="skin-tab" id="skTabGacha" onclick="openSkinShop('gacha')">스킨 상자 뽑기</button>
+      </div>
+      <div id="skinShopBody"></div>
     </div>`;
     document.body.appendChild(modal);
   }
-  document.getElementById("skinGrid").innerHTML = SKINS.map(s => {
-    const h = HEROES[s.tier - 1];
-    const owned = !!state.ownedSkins[s.id];
-    const eq = state.equippedSkins[s.tier] === s.id;
-    return `<div class="skin-card ${eq?'equipped':''}">
-      <div style="font-size:9px;color:var(--cyan);font-weight:800">T${s.tier} ${h.name}</div>
-      <img src="${s.img}" alt="${s.name}">
-      <div style="font-size:11.5px;font-weight:900;text-align:center">${s.name}</div>
-      <div class="skin-bonus">공격력 +${Math.round(s.bonus*100)}%</div>
-      ${owned
-        ? `<button type="button" class="btn-primary" style="min-height:32px;font-size:11px;background:${eq?'#334155':'linear-gradient(135deg,#2563eb,#7c3aed)'};box-shadow:none" onclick="toggleEquipSkin('${s.id}')">${eq?'장착 해제 (기본)':'장착하기'}</button>`
-        : `<div class="skin-buy-row">
-             <button type="button" style="background:#dc2626;color:#fff" onclick="buySkin('${s.id}','gems')">루비 ${s.gemCost}</button>
-             <button type="button" style="background:#d97706;color:#fff" onclick="buySkin('${s.id}','gold')">${fmt(s.goldCost)} G</button>
-           </div>`}
+  document.getElementById("skTabShop").classList.toggle("active", currentSkinTab === "shop");
+  document.getElementById("skTabGacha").classList.toggle("active", currentSkinTab === "gacha");
+  const body = document.getElementById("skinShopBody");
+  if (currentSkinTab === "shop") {
+    body.innerHTML = `<div style="font-size:11px;color:#475569;margin-bottom:8px;font-weight:600">장착 시 공격력·오라·공격 이펙트·필살기 컷신 전부 변경! <b style="color:#db2777">시크릿(여캐 전용)</b>은 상자에서만 극악 확률로 나옵니다.</div>
+    <div class="skin-grid">${SKINS.map(s => {
+      const h = HEROES[s.tier - 1];
+      const rm = RARITY_META[s.rarity] || RARITY_META.rare;
+      const owned = !!state.ownedSkins[s.id];
+      const eq = state.equippedSkins[s.tier] === s.id;
+      return `<div class="skin-card ${s.rarity==='secret'?'secret-card':''} ${eq?'equipped':''}">
+        <span class="rarity-pill ${rm.cls}">${rm.label}</span>
+        <div style="font-size:9px;color:#334155;font-weight:800">T${s.tier} ${h.name}</div>
+        <img src="${s.img}" alt="${s.name}">
+        <div style="font-size:11.5px;font-weight:900;text-align:center">${s.name}</div>
+        <div class="skin-bonus">공격력 +${Math.round(s.bonus*100)}%</div>
+        ${owned
+          ? `<button type="button" class="btn-primary" style="min-height:32px;font-size:11px;background:${eq?'#334155':'linear-gradient(135deg,#2563eb,#7c3aed)'};box-shadow:none" onclick="toggleEquipSkin('${s.id}')">${eq?'장착 해제 (기본)':'장착하기'}</button>`
+          : s.boxOnly
+            ? `<button type="button" style="width:100%;min-height:32px;border-radius:9px;border:none;background:linear-gradient(90deg,#ec4899,#a855f7);color:#fff;font-size:10px;font-weight:900;cursor:pointer" onclick="openSkinShop('gacha')">상자 전용 (0.5%)</button>`
+            : `<div class="skin-buy-row">
+                 <button type="button" style="background:#dc2626;color:#fff" onclick="buySkin('${s.id}','gems')">루비 ${s.gemCost}</button>
+                 <button type="button" style="background:#d97706;color:#fff" onclick="buySkin('${s.id}','gold')">${fmt(s.goldCost)} G</button>
+               </div>`}
+      </div>`;
+    }).join("")}</div>`;
+  } else {
+    body.innerHTML = `<div class="gacha-panel">
+      <div style="font-size:15px;font-weight:900;color:#be185d">🎁 프리미엄 스킨 상자</div>
+      <div style="font-size:11px;color:#475569;margin-top:3px">보유 루비: <b>${fmt(state.gems)}</b> · 중복 획득 시 등급별 루비 즉시 환급!</div>
+      <div class="gacha-btn-row">
+        <button type="button" style="background:linear-gradient(135deg,#3b82f6,#6366f1)" onclick="openSkinBox(1)">1회 뽑기 (루비 60)</button>
+        <button type="button" style="background:linear-gradient(135deg,#ec4899,#f59e0b)" onclick="openSkinBox(10)">10연차 (루비 500)</button>
+      </div>
+      <div class="gacha-rates">
+        <span style="color:#2563eb">희귀 68%</span>
+        <span style="color:#d97706">전설 24%</span>
+        <span style="color:#9333ea">신화 7.5%</span>
+        <span style="color:#db2777">시크릿 0.5%</span>
+      </div>
+      ${lastGachaResults.length ? `<div class="gacha-results">${lastGachaResults.map(r => {
+        const s = r.skin, rm = RARITY_META[s.rarity] || RARITY_META.rare;
+        return `<div class="skin-card ${s.rarity==='secret'?'secret-card':''}" style="padding:6px">
+          <span class="rarity-pill ${rm.cls}">${rm.label}</span>
+          <img src="${s.img}" style="height:104px">
+          <div style="font-size:10px;font-weight:900;text-align:center">${s.name}</div>
+          <div style="font-size:9.5px;font-weight:900;color:${r.isNew?'#16a34a':'#d97706'}">${r.isNew?'NEW 획득!':`중복 +${r.refund} 루비`}</div>
+        </div>`;
+      }).join("")}</div>` : `<div style="margin-top:16px;font-size:11.5px;color:#64748b">상자를 열어 <b>시크릿 여캐 스킨(0.5%)</b>에 도전해 보세요!</div>`}
     </div>`;
-  }).join("");
+  }
   modal.classList.remove("hidden");
+}
+
+function rollOneSkin() {
+  const r = Math.random() * 100;
+  let rarity = "rare";
+  if (r < 0.5) rarity = "secret";
+  else if (r < 8.0) rarity = "myth";
+  else if (r < 32.0) rarity = "leg";
+  const pool = SKINS.filter(x => x.rarity === rarity);
+  return pool[Math.floor(Math.random() * pool.length)] || SKINS[0];
+}
+
+function openSkinBox(count) {
+  const cost = count === 10 ? 500 : 60;
+  if (state.gems < cost) { toast(`루비가 부족해요! (${cost} 필요)`); return; }
+  if (!state.ownedSkins) state.ownedSkins = {};
+  if (!state.equippedSkins) state.equippedSkins = {};
+  state.gems -= cost;
+  lastGachaResults = [];
+  let gotSecret = false, refundSum = 0;
+  for (let i = 0; i < count; i++) {
+    const sk = rollOneSkin();
+    const rm = RARITY_META[sk.rarity] || RARITY_META.rare;
+    const isNew = !state.ownedSkins[sk.id];
+    if (isNew) {
+      state.ownedSkins[sk.id] = true;
+      state.equippedSkins[sk.tier] = sk.id;
+    } else {
+      state.gems += rm.refund;
+      refundSum += rm.refund;
+    }
+    if (sk.rarity === "secret") gotSecret = true;
+    lastGachaResults.push({ skin: sk, isNew, refund: isNew ? 0 : rm.refund });
+  }
+  if (gotSecret) {
+    playTone(880, 0.4, "triangle", 0.12);
+    toast("🎉 대박! 시크릿 스킨 당첨!!");
+    flashArena("#ec4899", 0.65);
+  } else {
+    playTone(620, 0.15, "triangle", 0.09);
+    toast(`${count}회 뽑기 완료!${refundSum ? ` (중복 +${refundSum} 루비 환급)` : ""}`);
+  }
+  saveState(); renderAll(); openSkinShop("gacha");
 }
 
 function buySkin(id, cur) {
