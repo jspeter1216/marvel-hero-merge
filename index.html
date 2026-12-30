@@ -449,20 +449,20 @@ button, input {
   display: flex; align-items: center; justify-content: center;
   overflow: hidden; opacity: 0;
 }
-.cutin-overlay.play { animation: cutinFlash 0.62s cubic-bezier(.16,1,.3,1) forwards; }
+.cutin-overlay.play { animation: cutinFlash 0.96s cubic-bezier(.16,1,.3,1) forwards; }
 @keyframes cutinFlash {
-  0% { opacity: 0; }
-  14% { opacity: 1; }
-  72% { opacity: 1; }
-  100% { opacity: 0; }
+  0% { opacity: 0; background: rgba(0,0,0,0); }
+  12% { opacity: 1; background: rgba(4,6,14,0.72); }
+  76% { opacity: 1; background: rgba(4,6,14,0.58); }
+  100% { opacity: 0; background: rgba(0,0,0,0); }
 }
 .cutin-band {
-  width: 125%; height: 220px; position: relative;
+  width: 132%; height: 245px; position: relative;
   transform: rotate(-7deg);
   display: flex; align-items: center; justify-content: center;
-  background: linear-gradient(90deg, rgba(5,8,18,0.92), var(--cutin-acc, #38bdf8), rgba(5,8,18,0.92));
-  border-top: 3px solid #fff; border-bottom: 3px solid #fff;
-  box-shadow: 0 0 60px var(--cutin-acc, #38bdf8);
+  background: linear-gradient(90deg, rgba(5,8,18,0.95), var(--cutin-acc, #38bdf8), rgba(255,255,255,0.45), var(--cutin-acc, #38bdf8), rgba(5,8,18,0.95));
+  border-top: 4px solid #fff; border-bottom: 4px solid #fff;
+  box-shadow: 0 0 80px var(--cutin-acc, #38bdf8), inset 0 0 40px rgba(255,255,255,0.35);
   overflow: hidden;
 }
 .cutin-speed {
@@ -472,17 +472,33 @@ button, input {
 }
 @keyframes cutinSpeed { from{transform:translateX(0)} to{transform:translateX(-56px)} }
 .cutin-hero {
-  height: 280px; width: auto; object-fit: contain; z-index: 2;
+  height: 330px; width: auto; object-fit: contain; z-index: 2;
   transform: rotate(7deg);
-  filter: drop-shadow(0 0 26px #fff) drop-shadow(0 0 12px var(--cutin-acc, #38bdf8));
-  animation: cutinSlide 0.62s cubic-bezier(.16,1,.3,1) forwards;
+  filter: drop-shadow(0 0 34px #fff) drop-shadow(0 0 18px var(--cutin-acc, #38bdf8));
+  animation: cutinSlide 0.96s cubic-bezier(.16,1,.3,1) forwards;
 }
 @keyframes cutinSlide {
-  0% { transform: translateX(-140px) rotate(7deg) scale(1.25); opacity: 0; }
-  22% { transform: translateX(-10px) rotate(7deg) scale(1.08); opacity: 1; }
-  72% { transform: translateX(18px) rotate(7deg) scale(1.12); opacity: 1; }
-  100% { transform: translateX(170px) rotate(7deg) scale(1.2); opacity: 0; }
+  0% { transform: translateX(-180px) rotate(7deg) scale(1.38); opacity: 0; }
+  18% { transform: translateX(-14px) rotate(7deg) scale(1.12); opacity: 1; }
+  74% { transform: translateX(18px) rotate(7deg) scale(1.18); opacity: 1; }
+  100% { transform: translateX(220px) rotate(7deg) scale(1.3); opacity: 0; }
 }
+.ult-btn {
+  background: linear-gradient(135deg, #f59e0b, #ef4444, #a855f7) !important;
+  color: #fff !important;
+  border: 1.5px solid #fef08a !important;
+  font-weight: 900 !important;
+  box-shadow: 0 0 14px rgba(250,204,21,0.65);
+  animation: ultPulse 1.25s ease-in-out infinite alternate;
+}
+.ult-btn.cooling {
+  background: #1e293b !important;
+  border-color: #475569 !important;
+  color: #94a3b8 !important;
+  box-shadow: none !important;
+  animation: none !important;
+}
+@keyframes ultPulse { from{transform:scale(1);box-shadow:0 0 8px rgba(250,204,21,0.45)} to{transform:scale(1.04);box-shadow:0 0 22px rgba(250,204,21,0.95)} }
 .villain-avatar img {
   max-width: 100%; max-height: 100%; object-fit: contain;
   filter: drop-shadow(0 8px 18px rgba(0,0,0,0.85));
@@ -720,6 +736,7 @@ button, input {
       </div>
     </div>
     <div class="arena-controls">
+      <button type="button" class="mini-toggle ult-btn" id="ultBtn" onclick="castUltimateSkill()">필살기</button>
       <button type="button" class="mini-toggle on" id="autoAtkBtn" onclick="toggleAutoAttack()">자동전투 ON</button>
       <button type="button" class="mini-toggle" id="burnBtn" onclick="activateBurning()">버닝 (루비 15)</button>
       <button type="button" class="mini-toggle" id="repeatBtn" onclick="toggleRepeat()">구간반복 OFF</button>
@@ -1237,9 +1254,10 @@ function syncBgm() {
 }
 
 let lastCutinAt = 0;
-function triggerUltimateCutin(tier) {
+let ultReadyAt = 0;
+function triggerUltimateCutin(tier, force = false) {
   const now = Date.now();
-  if (tier < 15 || now - lastCutinAt < 3800) return;
+  if (!force && (tier < 15 || now - lastCutinAt < 4500)) return;
   lastCutinAt = now;
   const h = HEROES[tier - 1];
   const ov = document.getElementById("cutinOverlay");
@@ -1251,8 +1269,49 @@ function triggerUltimateCutin(tier) {
   ov.classList.remove("play");
   void ov.offsetWidth;
   ov.classList.add("play");
-  flashArena(h.acc, 0.34);
+  flashArena(h.acc, 0.42);
   shakeArena("lg");
+}
+
+function castUltimateSkill() {
+  const tier = getActiveHeroTier();
+  if (!tier) return;
+  const now = Date.now();
+  if (now < ultReadyAt) {
+    toast(`필살기 충전 중! ${Math.ceil((ultReadyAt - now) / 1000)}초`);
+    return;
+  }
+  ultReadyAt = now + 8000;
+  triggerUltimateCutin(tier, true);
+  playTone(140, 0.25, "sawtooth", 0.09);
+  setTimeout(() => { playTone(320, 0.28, "triangle", 0.09); }, 180);
+
+  // Triple grand FX bursts + huge ultimate strike!
+  triggerTierAttackFx(Math.max(tier, 22), true);
+  setTimeout(() => {
+    triggerTierAttackFx(tier, true);
+    const dmg = getHeroDmg(tier) * (10 + Math.floor(tier * 0.35));
+    state.villainHp -= dmg;
+    spawnDmgFloat(fmt(dmg) + "!!", "dmg-float mythic");
+    const vAv = document.getElementById("villainSvg");
+    vAv.classList.remove("hit"); void vAv.offsetWidth; vAv.classList.add("hit");
+    setTimeout(() => vAv.classList.remove("hit"), 180);
+    if (state.villainHp <= 0) {
+      const isBoss = state.stage % 5 === 0;
+      const goldGain = Math.floor(25 * Math.pow(1.48, state.stage - 1) * (1 + state.upgrades.goldBonus * 0.15) * (isBoss ? 3.5 : 1));
+      state.gold += goldGain; state.stats.kills++;
+      if (isBoss) {
+        const gemGain = 8 + Math.floor(state.stage / 2);
+        state.gems += gemGain; state.shards += 6 + state.stage;
+        toast(`보스 처치! +${fmt(goldGain)} G, +${gemGain} 루비`);
+        flashArena("#ffcc33", 0.45);
+      } else state.shards += Math.max(1, Math.floor(state.stage / 3));
+      if (!state.repeatStage) { state.stage += 1; if (state.stage > state.maxStage) state.maxStage = state.stage; }
+      setupStageHp(true); saveState();
+    }
+    renderArena(); renderTop();
+  }, 420);
+  renderArena();
 }
 
 // ===== LEGACY VECTOR FALLBACK (UNUSED — ALL 14 VILLAINS HAVE REAL ANIME ART!) =====
@@ -2051,6 +2110,12 @@ function renderArena() {
   const burnBtn = document.getElementById("burnBtn");
   if (isBurning()) { burnBtn.classList.add("burning"); burnBtn.textContent = `버닝중 ${Math.ceil((state.burningUntil-Date.now())/1000)}초`; }
   else { burnBtn.classList.remove("burning"); burnBtn.textContent = "버닝 (루비 15)"; }
+  const ultBtn = document.getElementById("ultBtn");
+  if (ultBtn) {
+    const rem = Math.ceil((ultReadyAt - Date.now()) / 1000);
+    if (rem > 0) { ultBtn.classList.add("cooling"); ultBtn.textContent = `필살기 ${rem}s`; }
+    else { ultBtn.classList.remove("cooling"); ultBtn.textContent = "필살기"; }
+  }
 }
 function renderBoard(popIdx = -1) {
   const used = state.board.slice(0, state.maxSlots).filter(v => v > 0).length;
