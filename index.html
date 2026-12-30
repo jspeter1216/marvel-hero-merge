@@ -1096,6 +1096,28 @@ const SKINS = [
   { id: "ph_white", tier: 29, name: "화이트 피닉스", img: "assets/s_ph_white.png", gemCost: 450, goldCost: 18000000, bonus: 0.42, desc: "왕관의 순백 신격! 궁극의 피닉스 형태!" },
 ];
 
+const SKIN_FX = {
+  bw_white: "#e0f2fe", bw_gold: "#facc15",
+  psy_red: "#fb7185", psy_xforce: "#c084fc",
+  spidey_sym: "#cbd5e1", spidey_iron: "#fbbf24",
+  rogue_classic: "#4ade80", rogue_gold: "#fde047",
+  venom_anti: "#f8fafc", venom_agent: "#38bdf8",
+  storm_white: "#e0f2fe", storm_punk: "#60a5fa",
+  gr_cosmic: "#c084fc", gr_blue: "#38bdf8",
+  sw_classic: "#fb7185", sw_darkhold: "#be123c",
+  cm_binary: "#fb923c", cm_classic: "#facc15",
+  ph_dark: "#ef4444", ph_white: "#fef08a",
+};
+
+function getHeroFxColor(tier) {
+  if (state && state.equippedSkins && state.equippedSkins[tier]) {
+    const sid = state.equippedSkins[tier];
+    if (SKIN_FX[sid]) return SKIN_FX[sid];
+  }
+  const h = HEROES[tier - 1] || HEROES[0];
+  return h.acc;
+}
+
 function getHeroArt(tier) {
   if (state && state.equippedSkins && state.equippedSkins[tier]) {
     const sk = SKINS.find(x => x.id === state.equippedSkins[tier]);
@@ -1178,7 +1200,8 @@ function heroFullImg(tier) {
   const src = getHeroArt(tier);
   if (src) {
     const h = HEROES[tier - 1] || HEROES[0];
-    return `<img src="${src}" alt="${h.name}" style="filter:drop-shadow(0 0 ${tier>=15?18:10}px ${h.acc}aa)">`;
+    const col = getHeroFxColor(tier);
+    return `<img src="${src}" alt="${h.name}" style="filter:drop-shadow(0 0 ${tier>=15?18:10}px ${col}cc)">`;
   }
   return heroSvg(tier, 128);
 }
@@ -1456,12 +1479,13 @@ function triggerUltimateCutin(tier, force = false) {
   const ov = document.getElementById("cutinOverlay");
   const img = document.getElementById("cutinImg");
   if (!ov || !img || !getHeroArt(tier)) return;
-  ov.style.setProperty("--cutin-acc", h.acc);
+  const col = getHeroFxColor(tier);
+  ov.style.setProperty("--cutin-acc", col);
   img.src = getHeroArt(tier);
   ov.classList.remove("play");
   void ov.offsetWidth;
   ov.classList.add("play");
-  flashArena(h.acc, 0.45);
+  flashArena(col, 0.45);
   shakeArena("lg");
 }
 
@@ -1575,11 +1599,20 @@ function triggerTierAttackFx(tier, isCrit = false) {
   const h = fxCanvas.height;
   const x0 = 64, y0 = h * 0.50;
   const x1 = w * 0.68, y1 = h * 0.45;
-  const hero = HEROES[tier - 1] || HEROES[0];
+  const hero = Object.assign({}, HEROES[tier - 1] || HEROES[0], { acc: getHeroFxColor(tier) });
+  const hasSkin = !!(state && state.equippedSkins && state.equippedSkins[tier]);
   const now = performance.now();
 
-  // Base hit sparks scale with tier
-  const pCount = Math.min(48, 6 + tier * 2 + (isCrit ? 10 : 0));
+  // Extra grand shockwave ring when attacking with an equipped skin!
+  if (hasSkin) {
+    fxEffects.push({
+      kind: "ring", x: x1, y: y1, r: 8, maxR: 62 + tier * 2.2,
+      color: hero.acc, t0: now, dur: 360
+    });
+  }
+
+  // Base hit sparks scale with tier + skin bonus!
+  const pCount = Math.min(54, 6 + tier * 2 + (isCrit ? 10 : 0) + (hasSkin ? 8 : 0));
   for (let i = 0; i < pCount; i++) {
     const ang = Math.random() * Math.PI * 2;
     const spd = (1.5 + Math.random() * (2.5 + tier * 0.22));
@@ -2020,11 +2053,10 @@ function performAttack(isManual = false) {
     dmg *= 1 + state.skills.hellfire * 0.18;
   }
 
-  // Trigger lunge + grand canvas FX + silent anime cut-in for T15+!
+  // Trigger lunge + grand canvas FX (Ultimate cutscene ONLY on manual button tap!)
   const atkBox = document.getElementById("attackerBox");
   atkBox.classList.remove("lunge"); void atkBox.offsetWidth; atkBox.classList.add("lunge");
   triggerTierAttackFx(best, isCrit);
-  if (best >= 15 && state.stats.hitCount % 7 === 0) triggerUltimateCutin(best);
 
   state.villainHp -= dmg;
   spawnDmgFloat(fmt(dmg) + label, cls);
@@ -2303,9 +2335,10 @@ function renderArena() {
   document.getElementById("hpText").textContent = `${fmt(Math.max(0, state.villainHp))} / ${fmt(state.villainMaxHp)}`;
 
   const active = getActiveHeroTier();
+  const sBonus = active ? Math.round(getSkinBonus(active) * 100) : 0;
   document.getElementById("attackerSvg").innerHTML = active ? heroFullImg(active) : "";
   document.getElementById("attackerName").textContent = active ? HEROES[active - 1].name : "대기중";
-  document.getElementById("attackerTier").textContent = active ? `T${active} · ${HEROES[active-1].grade}` : "";
+  document.getElementById("attackerTier").textContent = active ? `T${active} · ${HEROES[active-1].grade}${sBonus ? ` · 스킨+${sBonus}%` : ''}` : "";
 
   const autoBtn = document.getElementById("autoAtkBtn");
   autoBtn.classList.toggle("on", state.autoAttack); autoBtn.textContent = state.autoAttack ? "자동전투 ON" : "자동전투 OFF";
