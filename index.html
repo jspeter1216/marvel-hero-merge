@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>마블 히어로 키우기</title>
+<script src="assets/atlas_map.js"></script>
 <style>
 /*
   Design Exploration (off-the-phone objects):
@@ -1217,10 +1218,49 @@ function getHeroFxColor(tier) {
   return h.acc;
 }
 
+// ===== ATLAS SPRITE UNPACKER (ALL 14 VILLAINS + 46 SKINS IN JUST 3 FILES!) =====
+const ATLAS_URLS = {};
+const _atlasLoaded = {};
+function resolveAsset(path) {
+  return ATLAS_URLS[path] || path;
+}
+function initAtlases() {
+  if (!window.ATLAS_MAP) return;
+  const groups = {};
+  for (const [k, v] of Object.entries(window.ATLAS_MAP)) {
+    const file = v[0];
+    if (!groups[file]) groups[file] = [];
+    groups[file].push([k, v[1], v[2], v[3], v[4]]);
+  }
+  for (const [file, items] of Object.entries(groups)) {
+    if (_atlasLoaded[file]) continue;
+    _atlasLoaded[file] = true;
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement("canvas");
+      const ctx = c.getContext("2d");
+      for (const [k, x, y, w, h] of items) {
+        c.width = w; c.height = h;
+        ctx.clearRect(0, 0, w, h);
+        ctx.drawImage(img, x, y, w, h, 0, 0, w, h);
+        try { ATLAS_URLS[k] = c.toDataURL("image/png"); } catch (e) {}
+      }
+      if (state) {
+        renderArena();
+        renderBoard();
+        const sm = document.getElementById("skinShopModal");
+        if (sm && !sm.classList.contains("hidden")) openSkinShop();
+      }
+    };
+    img.src = file;
+  }
+}
+initAtlases();
+
 function getHeroArt(tier) {
   if (state && state.equippedSkins && state.equippedSkins[tier]) {
     const sk = SKINS.find(x => x.id === state.equippedSkins[tier]);
-    if (sk) return sk.img;
+    if (sk) return resolveAsset(sk.img);
   }
   return HERO_ART[tier] || "";
 }
@@ -1267,7 +1307,7 @@ function openSkinShop(tab) {
       return `<div class="skin-card ${s.rarity==='secret'?'secret-card':''} ${eq?'equipped':''}">
         <span class="rarity-pill ${rm.cls}">${rm.label}</span>
         <div style="font-size:9px;color:#334155;font-weight:800">T${s.tier} ${h.name}</div>
-        <img src="${s.img}" alt="${s.name}">
+        <img src="${resolveAsset(s.img)}" alt="${s.name}">
         <div style="font-size:11.5px;font-weight:900;text-align:center">${s.name}</div>
         <div class="skin-bonus">공격력 +${Math.round(s.bonus*100)}%</div>
         ${owned
@@ -1298,7 +1338,7 @@ function openSkinShop(tab) {
         const s = r.skin, rm = RARITY_META[s.rarity] || RARITY_META.rare;
         return `<div class="skin-card ${s.rarity==='secret'?'secret-card':''}" style="padding:6px">
           <span class="rarity-pill ${rm.cls}">${rm.label}</span>
-          <img src="${s.img}" style="height:104px">
+          <img src="${resolveAsset(s.img)}" style="height:104px">
           <div style="font-size:10px;font-weight:900;text-align:center">${s.name}</div>
           <div style="font-size:9.5px;font-weight:900;color:${r.isNew?'#16a34a':'#d97706'}">${r.isNew?'NEW 획득!':`중복 +${r.refund} 루비`}</div>
         </div>`;
@@ -1620,7 +1660,7 @@ function heroSvg(tier, size = 48) {
 }
 
 function villainSvg(v, size = 128, isBoss = false) {
-  const src = `assets/v${v.id}.png`;
+  const src = resolveAsset(`assets/v${v.id}.png`);
   const bossGlow = isBoss ? `drop-shadow(0 0 18px ${v.acc}) drop-shadow(0 0 8px #ffcc33)` : `drop-shadow(0 6px 14px rgba(0,0,0,0.85)) drop-shadow(0 0 10px ${v.acc}99)`;
   return `<img src="${src}" alt="${v.name}" style="width:${size}px;height:${size}px;object-fit:contain;filter:${bossGlow};display:block">`;
 }
